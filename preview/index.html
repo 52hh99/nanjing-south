@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07131e">
+<meta name="description" content="从搭建到显色，跟随复兴号驶离南京南站。15 秒站台一镜到底，60 帧有声试看。非官方三维艺术复原。">
+<title>南京南站 · 60 帧试看</title>
+<link rel="icon" href="../station.svg">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+:root{color-scheme:dark;font:15px/1.4 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;--fg:#f9f5ec;--tan:#f7ce8e;--pad:max(16px,env(safe-area-inset-left))}
+body{min-height:100vh;min-height:100svh;margin:0;color:var(--fg);background:#07131e;display:grid;place-items:center}
+main{width:100%;padding:max(10px,env(safe-area-inset-top)) 0 max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
+header,footer{width:100%;max-width:1152px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--pad);gap:8px}
+header{height:54px;margin-bottom:12px}
+h1{font-size:20px;line-height:1.25;letter-spacing:.08em;font-weight:700;margin:0}
+small{display:block;margin-top:3px;font-size:12px;letter-spacing:.03em;color:#b1bfca}
+a,button{color:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;font:inherit;cursor:pointer;border:0}
+a{min-height:42px;font-size:14px}
+a:hover{color:var(--tan)}
+header a{font-size:13px;color:var(--tan)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--tan);outline-offset:3px}
+#stage{position:relative;width:min(100%,1120px,calc((100svh - 154px) * 16 / 9));max-width:100%;aspect-ratio:16/9;background:#0b1c29;display:grid;place-items:center;overflow:hidden;isolation:isolate}
+body.tall #stage{width:min(100%,calc((100svh - 154px) * 9 / 16));aspect-ratio:9/16}
+video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;contain:strict;background:#03090e}
+video:not(:fullscreen){transform:translateZ(0)}
+#play{z-index:2;position:absolute;background:var(--fg);color:#142634;min-height:50px;padding:12px 20px;font-size:15px;font-weight:600;border-radius:30px;box-shadow:0 8px 24px #0003}
+#play svg{color:#b53e32}
+#sound{position:absolute;right:12px;top:12px;z-index:1;color:white;border:1px solid #fff4;background:#0b1d2ee6;padding:10px 14px;border-radius:22px;font-size:14px}
+#problem{margin:8px 12px;font-size:14px;color:var(--tan)}
+footer{height:52px;margin-top:10px}
+footer a{padding:0 4px;gap:8px}
+#format{color:#b7c7d2;font-size:13px}
+#format:before{display:inline-block;content:"";width:7px;height:7px;margin:0 8px 1px 0;border-radius:50%;background:var(--tan)}
+@media(max-width:380px){:root{--pad:12px}footer a,header a,#format{font-size:12px}h1{font-size:18px}}
+@media(max-height:540px) and (orientation:landscape){main{padding:0}#stage,body.tall #stage{width:100vw;height:100svh}header,footer{position:fixed;left:0;right:0;z-index:3;margin:0;transition:opacity .2s;text-shadow:0 1px 4px #000}header{top:0;background:linear-gradient(#07131ee0,transparent);height:66px}footer{bottom:0;background:linear-gradient(transparent,#07131ef0)}body.started header,body.started footer{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>南京南站</h1><small>站台一镜到底 · 有声试看</small></div><a href="../">完整展览 <span aria-hidden="true">↗</span></a></header>
+<section id="stage" aria-label="15 秒一镜到底">
+<video playsinline webkit-playsinline x5-playsinline="true" preload="metadata" aria-label="搭建站台、显色和列车驶离，有声试看"></video>
+<button id="play"><svg viewBox="0 0 18 18" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M4 2 16 9 4 16Z"/></svg><span>有声播放 · 15 秒</span></button>
+<button id="sound" hidden>开启声音</button>
+</section>
+<p id="problem" role="status" hidden>视频暂时无法播放，请点下方的原片链接。</p>
+<footer><span id="format">60 帧/秒</span><a id="vertical" href="./phone.mp4">竖屏原片 ↗</a><a id="wide" href="./wide.mp4">横屏原片 ↗</a></footer>
+</main>
+<script>
+const v=document.querySelector('video'),play=document.querySelector('#play'),sound=document.querySelector('#sound'),problem=document.querySelector('#problem');
+const tall=matchMedia('(orientation: portrait)').matches;
+document.body.classList.toggle('tall',tall);
+v.preload=navigator.connection?.saveData?'metadata':'auto';
+v.src=document.querySelector(tall?'#vertical':'#wide').href;
+if(tall)document.querySelector('#wide').before(document.querySelector('#vertical'));
+const reflect=()=>{sound.hidden=v.paused||(!v.muted&&v.volume>0);};
+function begin(){
+  v.defaultMuted=false;v.muted=false;
+  if(!v.volume){try{v.volume=1;}catch{}}
+  v.controls=true;v.play().catch(()=>{if(v.paused){play.hidden=false;v.controls=false;}});
+}
+play.onclick=sound.onclick=begin;
+v.addEventListener('playing',()=>{play.hidden=true;problem.hidden=true;document.body.classList.add('started');reflect()});
+v.addEventListener('volumechange',reflect);
+v.addEventListener('pause',reflect);
+v.addEventListener('ended',()=>{document.body.classList.remove('started');v.controls=false;play.querySelector('span').textContent='再看一遍';play.hidden=false;});
+v.addEventListener('error',()=>{problem.hidden=false;document.body.classList.remove('started')});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)v.pause()});
+</script>
+</body></html>
