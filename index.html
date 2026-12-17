@@ -175,6 +175,17 @@ kbd{min-width:19px;padding:2px 5px;border-radius:5px;background:#eef0f0;border:1
 @media(max-height:570px) and (orientation:portrait){#modes{top:48px}}
 @media(max-width:334px){#exhibit[data-mode=film] #mark svg{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Playback options for the platform film */
+#exhibit[data-mode=film] video:not(:fullscreen){transform:translateZ(0);will-change:transform;contain:strict;isolation:isolate}
+#exhibit[data-mode=film] :is(.round,#modes,#soundTools,#chapters,#alert){-webkit-backdrop-filter:none;backdrop-filter:none}
+#exhibit[data-mode=film] #soundTools{background:#0e1c28e6;max-width:calc(100% - 2 * var(--edge));white-space:nowrap}
+#exhibit[data-mode=film] #mark{filter:none;text-shadow:0 1px 5px #050d1a75}
+#smoothPreview{position:absolute;left:50%;top:calc(50% + 38px);transform:translateX(-50%);z-index:2;border:1px solid #ffffff60;border-radius:24px;display:inline-flex;align-items:center;justify-content:center;min-height:42px;gap:8px;padding:9px 17px;background:#0e1c28e6;color:#ffda9e;text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap}
+#startFilm[hidden]+#smoothPreview{display:none}
+#soundTools .smoothLink{color:#ffda9e}
+#smoothPreview:focus-visible,#soundTools .smoothLink:focus-visible{outline:2px solid #ffda9e;outline-offset:3px}
+@media(max-width:390px){#soundTools :is(a,button){padding:0 9px;font-size:12px;gap:4px}#soundTools a:before{margin:0 5px 0 -9px}}
+@media(max-width:299px){#soundTools{flex-wrap:wrap;justify-content:center}}
 </style>
 </head>
 <body>
@@ -186,8 +197,10 @@ kbd{min-width:19px;padding:2px 5px;border-radius:5px;background:#eef0f0;border:1
     <div id="theatre" hidden>
       <video controls playsinline webkit-playsinline x5-playsinline="true" preload="none" aria-label="金陵晨光，南京南站过站动画"></video>
       <button type="button" id="startFilm" hidden><i data-icon="sound"></i><span>有声播放</span></button>
+      <a id="smoothPreview" href="./preview/" aria-label="打开 60 帧有声试看，15 秒">60 帧有声试看 <span aria-hidden="true">›</span></a>
       <div id="soundTools" hidden>
         <button type="button" id="soundToggle" aria-label="关闭声音"><i data-icon="sound"></i><span>声音已开</span></button>
+        <a class="smoothLink" href="./preview/" aria-label="打开 60 帧有声试看，15 秒">60 帧试看</a>
         <a id="directFilm" target="_blank" rel="noopener noreferrer" aria-label="在系统播放器中打开原片">打开原片</a>
       </div>
       <nav id="chapters" aria-label="短片章节" hidden></nav>
